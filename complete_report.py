@@ -2,12 +2,16 @@ from playwright.sync_api import sync_playwright
 import yaml
 from pathlib import Path
 
-PATH = Path(r"C:\Users\dimit\Documents\GitHub\complete-bexley-council-inappropriate-parking-report")
-
-with open(PATH / "report_data.yml", "r") as f:
+try:
+    PROJECT_DIR = Path(__file__).resolve().parent
+except NameError:
+    # __file__ is unavailable when code is entered directly into a REPL
+    PROJECT_DIR = Path.cwd()
+    
+with open(PROJECT_DIR / "report_data.yml", "r") as f:
     data = yaml.safe_load(f)
 
-with open(PATH / "secrets.yml", "r") as f:
+with open(PROJECT_DIR / "secrets.yml", "r") as f:
     secrets = yaml.safe_load(f)    
 
 with sync_playwright() as playwright:
@@ -20,7 +24,6 @@ with sync_playwright() as playwright:
     
     page.locator("#edit-radio-parked-red-or-private-no").click()
     page.get_by_role("button", name="Continue").click()
-    page.wait_for_load_state() 
     
     page.locator("#edit-fieldset-are-you-reporting-a-single-vehicle-or-multiple-vehicles-single-vehicle").click()
     page.get_by_role("button", name="Continue").click()
